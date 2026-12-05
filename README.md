@@ -44,8 +44,12 @@ CodeLens is an AI-assisted code review workbench that helps developers inspect s
 
 4. Open `http://localhost:3000` in your browser.
 
-### Production Build & Type Check
+### Production Build, Tests & Type Check
 
+- Run automated test suite (Node built-in test runner):
+  ```bash
+  npm test
+  ```
 - Type-check:
   ```bash
   npm run lint

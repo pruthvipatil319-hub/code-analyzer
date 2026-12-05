@@ -1,11 +1,11 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
-import {
+import type {
   Category,
   Confidence,
   Finding,
   Severity,
   SupportedLanguage,
-} from '../src/types/codelens';
+} from '../src/types/codelens.ts';
 
 const VALID_SEVERITIES = new Set<Severity>(['critical', 'high', 'medium', 'low', 'info']);
 const VALID_CATEGORIES = new Set<Category>([
@@ -33,6 +33,23 @@ function clampLine(val: unknown, maxLine: number): number {
 function cleanText(val: unknown, maxLen: number): string {
   if (typeof val !== 'string') return '';
   return val.trim().slice(0, maxLen);
+}
+
+function sanitizeImprovedCode(raw: unknown, originalCode: string): string | null {
+  if (typeof raw !== 'string') return null;
+  let cleaned = raw.replace(/\0/g, '').trim();
+  if (!cleaned) return null;
+
+  // Strip accidental surrounding markdown code fence if the model included one
+  const fenceMatch = /^```[a-zA-Z0-9_-]*\r?\n([\s\S]*?)\r?\n```$/.exec(cleaned);
+  if (fenceMatch) {
+    cleaned = fenceMatch[1].trim();
+  }
+
+  if (!cleaned || cleaned.length > 120_000 || cleaned === originalCode.trim()) {
+    return null;
+  }
+  return cleaned;
 }
 
 export async function runGeminiReview(
@@ -207,9 +224,7 @@ export async function runGeminiReview(
       });
     }
 
-    const rawImproved = typeof parsed.improvedCode === 'string' ? parsed.improvedCode.trim() : '';
-    const improvedCode =
-      rawImproved && rawImproved !== code.trim() ? rawImproved : null;
+    const improvedCode = sanitizeImprovedCode(parsed.improvedCode, code);
 
     return {
       used: true,

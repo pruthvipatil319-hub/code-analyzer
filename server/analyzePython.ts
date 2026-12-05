@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
-import { Finding } from '../src/types/codelens';
+import type { Finding } from '../src/types/codelens.ts';
 
 const PYTHON_ANALYZER_SCRIPT = path.resolve(process.cwd(), 'server', 'analyze_python.py');
 
@@ -13,9 +13,14 @@ export interface PythonAnalysisResult {
 
 export async function analyzePythonCode(code: string): Promise<PythonAnalysisResult> {
   return new Promise((resolve) => {
-    const child = spawn('python3', [PYTHON_ANALYZER_SCRIPT], {
+    const child = spawn('python3', ['-I', PYTHON_ANALYZER_SCRIPT], {
       shell: false,
       stdio: ['pipe', 'pipe', 'pipe'],
+      env: {
+        PATH: process.env.PATH ?? '',
+        PYTHONDONTWRITEBYTECODE: '1',
+        PYTHONIOENCODING: 'utf-8',
+      },
     });
 
     let stdout = '';

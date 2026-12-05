@@ -6,6 +6,27 @@ export type Category = 'syntax' | 'security' | 'bug' | 'reliability' | 'maintain
 export type Confidence = 'high' | 'medium' | 'low';
 export type FindingSource = 'local-ast' | 'local-static' | 'ai-review';
 
+export type EvaluationCategoryKey =
+  | 'codeQuality'
+  | 'security'
+  | 'efficiency'
+  | 'testing'
+  | 'accessibility'
+  | 'alignment';
+
+export type EvaluationCategoryStatus = 'strong' | 'moderate' | 'low' | 'not-assessed';
+
+export interface EvaluationCategoryScore {
+  key: EvaluationCategoryKey;
+  label: string;
+  score: number | null;
+  status: EvaluationCategoryStatus;
+  description: string;
+  reason: string;
+  linkedCategories: Category[];
+  findingCount: number;
+}
+
 export interface Finding {
   id: string;
   source: FindingSource;
@@ -23,11 +44,15 @@ export interface Finding {
 }
 
 export interface QualityScore {
-  score: number;
+  score: number | null;
   band: string;
   explanation: string;
+  formulaSummary: string;
   disclaimer: string;
+  assessedCount: number;
+  totalCategories: number;
   severityCounts: Record<Severity, number>;
+  categories: EvaluationCategoryScore[];
 }
 
 export interface AiReviewStatus {

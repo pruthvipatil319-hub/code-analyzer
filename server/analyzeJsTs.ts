@@ -1,5 +1,5 @@
-import { parse, ParserOptions } from '@babel/parser';
-import { Finding } from '../src/types/codelens';
+import { parse, type ParserOptions } from '@babel/parser';
+import type { Finding } from '../src/types/codelens.ts';
 
 interface BabelLoc {
   start: { line: number; column: number };
@@ -507,7 +507,7 @@ export function analyzeJsTsCode(
       }
       const child = n[key];
       if (!child || typeof child !== 'object') continue;
-      if (key === 'body' && n.type === 'TryStatement') {
+      if (key === 'block' && n.type === 'TryStatement') {
         visit(child, nextTryDepth);
       } else {
         visit(child, tryDepth);

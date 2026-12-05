@@ -1,4 +1,4 @@
-import { Finding, SupportedLanguage } from '../src/types/codelens';
+import type { Finding, SupportedLanguage } from '../src/types/codelens.ts';
 
 export interface LocalRefactorResult {
   improvedCode: string | null;
@@ -29,12 +29,12 @@ export function generateLocalRefactor(
   const appliedNotes: string[] = [];
 
   if (language === 'python') {
-    if (/\b==\s*None\b/.test(updated)) {
-      updated = updated.replace(/\b==\s*None\b/g, 'is None');
+    if (/([A-Za-z0-9_)\]])\s*==\s*None\b/.test(updated)) {
+      updated = updated.replace(/([A-Za-z0-9_)\]])\s*==\s*None\b/g, '$1 is None');
       appliedNotes.push("replaced '== None' with 'is None'");
     }
-    if (/\b!=\s*None\b/.test(updated)) {
-      updated = updated.replace(/\b!=\s*None\b/g, 'is not None');
+    if (/([A-Za-z0-9_)\]])\s*!=\s*None\b/.test(updated)) {
+      updated = updated.replace(/([A-Za-z0-9_)\]])\s*!=\s*None\b/g, '$1 is not None');
       appliedNotes.push("replaced '!= None' with 'is not None'");
     }
     if (/^(\s*)except\s*:/m.test(updated)) {

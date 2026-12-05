@@ -1,4 +1,4 @@
-import { SupportedLanguage } from '../src/types/codelens';
+import type { SupportedLanguage } from '../src/types/codelens.ts';
 
 export interface LanguageDetectionResult {
   detected: SupportedLanguage | 'unsupported';

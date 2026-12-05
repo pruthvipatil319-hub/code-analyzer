@@ -19,6 +19,7 @@ import {
   ServerStatusResponse,
   SupportedLanguage,
 } from './types/codelens';
+import { computeEvaluationTotal, formatEvaluationScore } from './utils/evaluationScore';
 
 const MAX_CLIENT_BYTES = 80_000;
 
@@ -59,6 +60,7 @@ export default function App() {
   const [selectedFindingId, setSelectedFindingId] = useState<string | null>(null);
   const [activeRange, setActiveRange] = useState<{ start: number; end: number } | null>(null);
   const [jumpCounter, setJumpCounter] = useState(0);
+  const [liveAnnouncement, setLiveAnnouncement] = useState('');
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -129,6 +131,20 @@ export default function App() {
       }
 
       setAnalysis(payload);
+      if (!payload.supported) {
+        setLiveAnnouncement(`Unsupported language detected: ${payload.detectedLanguageLabel}.`);
+      } else {
+        const computed = payload.qualityScore
+          ? computeEvaluationTotal(payload.qualityScore.categories)
+          : { score: null };
+        const scoreLabel =
+          computed.score === null
+            ? 'Awaiting analysis'
+            : `${formatEvaluationScore(computed.score)} out of 100`;
+        setLiveAnnouncement(
+          `Analysis complete for ${payload.detectedLanguageLabel}. AI Evaluation Score ${scoreLabel} with ${payload.findings.length} finding${payload.findings.length === 1 ? '' : 's'}.`,
+        );
+      }
     } catch {
       setAnalysis(null);
       setErrorMessage('Could not reach the CodeLens analysis server. Verify the server is running.');
@@ -196,13 +212,16 @@ export default function App() {
     setSelectedFindingId(finding.id);
     setActiveRange({ start: finding.lineStart, end: finding.lineEnd });
     setJumpCounter((c) => c + 1);
+    setLiveAnnouncement(`Highlighted line ${finding.lineStart}: ${finding.title}`);
   };
 
   const handleApplyImprovedCode = (improved: string) => {
     setCode(improved);
     setSelectedFindingId(null);
     setActiveRange(null);
-    setAppliedBanner('Applied suggested code to the editor. Select Analyze code to re-check.');
+    const msg = 'Applied suggested code to the editor. Select Analyze code to re-check.';
+    setAppliedBanner(msg);
+    setLiveAnnouncement(msg);
   };
 
   const handleCodeChange = (nextCode: string) => {
@@ -214,6 +233,17 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-[#0B0F17] dark:text-slate-100">
+        <a
+          href="#main-editor"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-xs focus:font-semibold focus:text-white focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-indigo-300"
+        >
+          Skip to source editor
+        </a>
+
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {liveAnnouncement}
+        </div>
+
         <Header
           mode={headerMode}
           isDark={isDark}
@@ -332,7 +362,7 @@ export default function App() {
               </div>
 
               {/* File info & status strip */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-600 dark:text-slate-400">
                 <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <FileCode2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span className="max-w-[200px] truncate">{filename || 'Untitled snippet'}</span>
@@ -345,7 +375,9 @@ export default function App() {
                     {code.length.toLocaleString()} / {MAX_CLIENT_BYTES.toLocaleString()} chars
                   </span>
                 </div>
-                <span className="hidden sm:inline">Ctrl/Cmd + Enter to analyze</span>
+                <span id="editor-shortcut-hint" className="hidden sm:inline">
+                  Ctrl/Cmd + Enter to analyze
+                </span>
               </div>
 
               <AnimatePresence>
@@ -392,6 +424,7 @@ export default function App() {
                 selectedFindingId={selectedFindingId}
                 onSelectFinding={handleSelectFinding}
                 onApplyImprovedCode={handleApplyImprovedCode}
+                onCopySuccess={() => setLiveAnnouncement('Copied improved code to clipboard.')}
               />
             </motion.div>
           </div>

@@ -194,7 +194,7 @@ export function CodeEditor({
       <div
         ref={gutterRef}
         aria-hidden="true"
-        className="font-mono-tabular w-12 shrink-0 select-none overflow-hidden border-r border-slate-200 bg-slate-50/90 text-right text-xs text-slate-400 sm:w-13 dark:border-slate-800/90 dark:bg-[#0B101B] dark:text-slate-500"
+        className="font-mono-tabular w-12 shrink-0 select-none overflow-hidden border-r border-slate-200 bg-slate-50/90 text-right text-xs text-slate-500 sm:w-13 dark:border-slate-800/90 dark:bg-[#0B101B] dark:text-slate-400"
         style={{ paddingTop: `${PADDING_TOP_PX}px`, paddingBottom: '14px' }}
       >
         {lines.map((_, idx) => {
@@ -274,8 +274,11 @@ export function CodeEditor({
         </pre>
 
         <textarea
+          id="main-editor"
           ref={textareaRef}
           aria-label="Source code editor"
+          aria-multiline="true"
+          aria-describedby="editor-shortcut-hint"
           value={code}
           onChange={(e) => onChange(e.target.value)}
           onScroll={syncScroll}
@@ -285,7 +288,7 @@ export function CodeEditor({
           autoComplete="off"
           autoCorrect="off"
           placeholder="Paste Python, JavaScript, or TypeScript source code here, drop a file, or load a sample..."
-          className="font-mono-tabular relative z-10 h-full w-full resize-none overflow-auto whitespace-pre bg-transparent px-4 text-[13.5px] text-transparent caret-slate-900 placeholder:text-slate-400 focus:outline-none dark:caret-indigo-300 dark:placeholder:text-slate-500"
+          className="font-mono-tabular relative z-10 h-full w-full resize-none overflow-auto whitespace-pre bg-transparent px-4 text-[13.5px] text-transparent caret-slate-900 placeholder:text-slate-500 focus:outline-none dark:caret-indigo-300 dark:placeholder:text-slate-400"
           style={{
             paddingTop: `${PADDING_TOP_PX}px`,
             paddingBottom: '14px',

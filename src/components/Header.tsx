@@ -19,9 +19,9 @@ export function Header({ mode, isDark, onToggleTheme }: HeaderProps) {
     >
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
         <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-4">
-          <span className="font-display shrink-0 whitespace-nowrap text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+          <h1 className="font-display shrink-0 whitespace-nowrap text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
             CodeLens
-          </span>
+          </h1>
           <p className="truncate text-sm text-slate-600 dark:text-slate-400">
             Find syntax errors, bugs, and potential security risks in source code
           </p>
