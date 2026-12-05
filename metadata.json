@@ -1,0 +1,6 @@
+{
+  "name": "Sorel Studio",
+  "description": "A modern web design studio and interactive website builder for crafting, previewing, and exporting responsive websites.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
